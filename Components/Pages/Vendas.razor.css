@@ -1,4 +1,5 @@
-﻿/* Layout Principal */
+﻿
+/* Layout Principal */
 .painel-principal {
     display: flex;
     min-height: 100vh;
@@ -43,8 +44,9 @@
     padding: 30px;
 }
 
-/* Blocos (Cards) */
-.bloco-formulario, .bloco-tabela {
+/* Blocos */
+.bloco-formulario,
+.bloco-tabela {
     background: white;
     padding: 20px;
     border-radius: 10px;
@@ -59,6 +61,7 @@
     margin-bottom: 15px;
     border: 1px solid #ccc;
     border-radius: 5px;
+    box-sizing: border-box;
 }
 
 /* Botão */
@@ -82,7 +85,7 @@
     color: #333;
 }
 
-/* Tabela Simples */
+/* Tabela */
 .tabela-simples {
     width: 100%;
     border-collapse: collapse;

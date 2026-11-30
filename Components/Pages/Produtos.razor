@@ -10,50 +10,84 @@
 
 <PageTitle>Produtos</PageTitle>
 
-<div class="dashboard">
+<div class="painel-principal">
 
     <!-- MENU LATERAL -->
-    <div class="sidebar">
+    <div class="menu-lateral">
 
         <img src="/Imagens/logo_.png"
              alt="Logo Saborall"
-             class="logo" />
+             class="imagem-logo" />
 
-        <nav>
+        <nav class="links-menu">
             <a href="/Pagina_inicial">Tela Inicial</a>
             <a href="/Vendas">Vendas</a>
             <a href="/Estoque">Estoque</a>
-            <a href="/Produtos" class="ativo">Produtos</a>
+            <a href="/Produtos" class="link-ativo">Produtos</a>
             <a href="/Fornecedores">Fornecedores</a>
         </nav>
 
     </div>
 
-
     <!-- CONTEÚDO -->
-    <div class="conteudo">
+    <div class="conteudo-pagina">
 
-        <div class="pagina-produtos">
+        <h1>Produtos da Sorveteria</h1>
 
-            <h1>Produtos da Sorveteria</h1>
+        @if (!string.IsNullOrWhiteSpace(mensagem))
+        {
+            <p class="texto-mensagem">@mensagem</p>
+        }
 
-            <br />
+        <div class="bloco-formulario">
 
-            <!-- BOTÃO CADASTRAR -->
-            <button class="botao-cadastrar"
+            <h2>Gerenciamento de Produtos</h2>
+
+            <p>
+                Consulte, cadastre, edite ou exclua os produtos da sorveteria.
+            </p>
+
+            <button class="botao-acao"
                     @onclick="IrParaCadastro">
-                Cadastrar novo produto
+                + Cadastrar Novo Produto
             </button>
 
-            <br />
-            <br />
+        </div>
 
-            <!-- LISTA DE PRODUTOS -->
-            @if (produtos == null)
-            {
-                <p>Carregando produtos...</p>
-            }
-            else if (produtos.Count == 0)
+        @if (produtoParaExcluir != 0)
+        {
+            <div class="bloco-formulario">
+
+                <h2>Confirmar Exclusão</h2>
+
+                <p>
+                    Deseja realmente excluir o produto
+                    <strong>@ObterNomeProduto(produtoParaExcluir)</strong>?
+                </p>
+
+                <p>
+                    Essa ação poderá ser impedida caso existam registros
+                    relacionados ao produto.
+                </p>
+
+                <button class="botao-excluir"
+                        @onclick="ConfirmarExclusao">
+                    Sim, excluir
+                </button>
+
+                <button class="botao-cancelar"
+                        @onclick="CancelarExclusao">
+                    Cancelar
+                </button>
+
+            </div>
+        }
+
+        <div class="bloco-produtos">
+
+            <h2>Produtos Cadastrados</h2>
+
+            @if (produtos.Count == 0)
             {
                 <p>Nenhum produto cadastrado.</p>
             }
@@ -66,81 +100,38 @@
                         <div class="produto-card">
 
                             <img src="@ObterImagem(produto.NomeProduto)"
-                                 alt="@produto.NomeProduto" />
+                                 alt="@produto.NomeProduto"
+                                 class="imagem-produto" />
 
-                            <h3>
-                                @produto.NomeProduto
-                            </h3>
+                            <h3>@produto.NomeProduto</h3>
 
                             <p>
+                                <strong>Categoria:</strong>
                                 @produto.Categoria
                             </p>
 
-                            <p>
+                            <p class="preco-produto">
                                 R$ @produto.Preco.ToString("F2")
                             </p>
 
-                            @if (produto.IdFornecedor.HasValue)
-                            {
-                                var fornecedor = fornecedores.FirstOrDefault(
-                                    f => f.IdFornecedor == produto.IdFornecedor.Value
-                                );
+                            <p>
+                                <strong>Fornecedor:</strong>
+                                @ObterFornecedor(produto.IdFornecedor)
+                            </p>
 
-                                <p>
-                                    <strong>Fornecedor:</strong>
-                                    @(fornecedor?.NomeFantasia ?? "Não encontrado")
-                                </p>
-                            }
-                            else
-                            {
-                                <p>
-                                    <strong>Fornecedor:</strong>
-                                    Não informado
-                                </p>
-                            }
+                            <div class="botoes-card">
 
+                                <button class="botao-editar"
+                                        @onclick="() => EditarProduto(produto.IdProduto)">
+                                    Editar
+                                </button>
 
-                            <!-- CONFIRMAÇÃO DE EXCLUSÃO -->
-                            @if (produtoParaExcluir == produto.IdProduto)
-                            {
-                                <div class="confirmacao-exclusao">
+                                <button class="botao-excluir"
+                                        @onclick="() => SolicitarExclusao(produto.IdProduto)">
+                                    Excluir
+                                </button>
 
-                                    <span>Excluir este produto?</span>
-
-                                    <div class="botoes-confirmacao">
-
-                                        <button class="botao-excluir-confirmar"
-                                                @onclick="ConfirmarExclusao">
-                                            Sim, excluir
-                                        </button>
-
-                                        <button class="botao-cancelar-exclusao"
-                                                @onclick="CancelarExclusao">
-                                            Cancelar
-                                        </button>
-
-                                    </div>
-
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="botoes-card">
-
-                                    <!-- EDITAR -->
-                                    <button class="botao-editar"
-                                            @onclick="() => EditarProduto(produto.IdProduto)">
-                                        Editar
-                                    </button>
-
-                                    <!-- EXCLUIR -->
-                                    <button class="botao-excluir"
-                                            @onclick="() => ExcluirProduto(produto.IdProduto)">
-                                        Excluir
-                                    </button>
-
-                                </div>
-                            }
+                            </div>
 
                         </div>
                     }
@@ -154,10 +145,203 @@
 
 </div>
 
+<style>
+    .painel-principal {
+        display: flex;
+        min-height: 100vh;
+        background: #f5cfe0;
+        font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .menu-lateral {
+        width: 240px;
+        min-width: 240px;
+        background: #8ed2e4;
+        padding: 25px 15px;
+        box-sizing: border-box;
+    }
+
+    .imagem-logo {
+        width: 130px;
+        display: block;
+        margin: 0 auto 45px;
+    }
+
+    .links-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+        .links-menu a {
+            color: black;
+            text-decoration: none;
+            padding: 12px 10px;
+            border-radius: 9px;
+        }
+
+            .links-menu a:hover {
+                background: #b9e6f0;
+            }
+
+        .links-menu .link-ativo {
+            background: white;
+            font-weight: bold;
+        }
+
+    .conteudo-pagina {
+        flex: 1;
+        min-width: 0;
+        padding: 30px;
+        box-sizing: border-box;
+    }
+
+        .conteudo-pagina h1 {
+            font-size: 30px;
+            margin-top: 5px;
+            margin-bottom: 20px;
+        }
+
+    .bloco-formulario,
+    .bloco-produtos {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+    }
+
+    .grid-produtos {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 22px;
+        margin-top: 20px;
+    }
+
+    .produto-card {
+        background: #fff8fb;
+        border: 1px solid #f0dce5;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        transition: 0.2s;
+    }
+
+        .produto-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+        }
+
+    .imagem-produto {
+        width: 100%;
+        height: 160px;
+        object-fit: contain;
+        border-radius: 8px;
+        background: white;
+    }
+
+    .produto-card h3 {
+        margin: 12px 0;
+    }
+
+    .produto-card p {
+        margin: 8px 0;
+    }
+
+    .preco-produto {
+        color: #278da9;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .botoes-card {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .botao-acao {
+        background: #87cee2;
+        color: black;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .botao-editar {
+        background: #e6a23c;
+        color: white;
+        border: none;
+        padding: 9px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .botao-excluir {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 9px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .botao-cancelar {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .texto-mensagem {
+        background: white;
+        padding: 12px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+    }
+
+    .botao-editar:hover,
+    .botao-excluir:hover,
+    .botao-acao:hover {
+        opacity: 0.85;
+    }
+
+    @@media (max-width: 768px) {
+        .painel-principal {
+            flex-direction: column;
+        }
+
+        .menu-lateral {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .links-menu {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .conteudo-pagina {
+            padding: 15px;
+        }
+    }
+</style>
 
 @code {
 
-    // IMAGENS DOS PRODUTOS
+    private List<Produto> produtos = new();
+    private List<Fornecedor> fornecedores = new();
+
+    private int produtoParaExcluir = 0;
+
+    private string mensagem = "";
+
     private Dictionary<string, string> imagens = new()
     {
         { "chocolate supremo", "/Imagens/ChocolateSupremo.jpg" },
@@ -168,25 +352,10 @@
         { "sorvete de pitaya", "/Imagens/sorvete-de-pitaya.jpg" }
     };
 
-
-    // LISTAS
-    private List<Produto> produtos = new();
-    private List<Fornecedor> fornecedores = new();
-
-
-    // CONTROLA EXCLUSÃO
-    private int produtoParaExcluir = 0;
-
-
-    // MENSAGEM
-    private string Mensagem = "";
-
-
     protected override void OnInitialized()
     {
         CarregarDados();
     }
-
 
     private void CarregarDados()
     {
@@ -194,67 +363,69 @@
         fornecedores = FornecedorDAO.Listar();
     }
 
-
-    // IR PARA CADASTRO
     private void IrParaCadastro()
     {
         Navigation.NavigateTo("/ProdutosCadastrar");
     }
 
-
-    // EDITAR PRODUTO
     private void EditarProduto(int id)
     {
         Navigation.NavigateTo($"/ProdutosCadastrar?id={id}");
     }
 
-
-    // MOSTRAR CONFIRMAÇÃO DE EXCLUSÃO
-    private void ExcluirProduto(int id)
+    private string ObterNomeProduto(int id)
     {
-        Mensagem = "";
+        return produtos.FirstOrDefault(
+            p => p.IdProduto == id
+        )?.NomeProduto ?? "Produto não encontrado";
+    }
+
+    private string ObterFornecedor(int? id)
+    {
+        if (!id.HasValue)
+            return "Não informado";
+
+        return fornecedores.FirstOrDefault(
+            f => f.IdFornecedor == id.Value
+        )?.NomeFantasia ?? "Não encontrado";
+    }
+
+    private void SolicitarExclusao(int id)
+    {
+        mensagem = "";
         produtoParaExcluir = id;
     }
 
-
-    // CONFIRMAR EXCLUSÃO
     private void ConfirmarExclusao()
     {
         try
         {
             ProdutoDAO.Excluir(produtoParaExcluir);
 
-            Mensagem = "Produto excluído com sucesso!";
-
+            mensagem = "Produto excluído com sucesso!";
             produtoParaExcluir = 0;
 
             CarregarDados();
         }
         catch (Exception ex)
         {
-            Mensagem = "Não foi possível excluir o produto: " + ex.Message;
+            mensagem = "Não foi possível excluir o produto. Verifique se existem vendas ou registros de estoque vinculados. Detalhes: " + ex.Message;
 
             produtoParaExcluir = 0;
         }
     }
 
-
-    // CANCELAR EXCLUSÃO
     private void CancelarExclusao()
     {
         produtoParaExcluir = 0;
     }
 
-
-    // PEGAR IMAGEM
     private string ObterImagem(string nomeProduto)
     {
         string nome = nomeProduto.Trim().ToLower();
 
-        if (imagens.ContainsKey(nome))
-        {
-            return imagens[nome];
-        }
+        if (imagens.TryGetValue(nome, out var imagem))
+            return imagem;
 
         return "/Imagens/sem-imagem.png";
     }

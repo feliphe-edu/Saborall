@@ -1,67 +1,202 @@
-﻿.dashboard {
+﻿
+<style >
+.painel-principal {
     display: flex;
     min-height: 100vh;
-    background: #f7cfe0;
+    background: #f5cfe0;
+    font-family: Georgia, 'Times New Roman', serif;
 }
 
-.sidebar {
-    width: 230px;
-    background: #8fd3e8;
-    padding: 20px;
+.menu-lateral {
+    width: 240px;
+    min-width: 240px;
+    background: #8ed2e4;
+    padding: 25px 15px;
+    box-sizing: border-box;
 }
 
-.logo {
-    width: 120px;
+.imagem-logo {
+    width: 130px;
     display: block;
-    margin: auto;
-    margin-bottom: 30px;
+    margin: 0 auto 45px;
 }
 
-.sidebar nav {
+.links-menu {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
 }
 
-.sidebar a {
-    text-decoration: none;
-    color: black;
-    padding: 12px;
-    border-radius: 10px;
-}
+    .links-menu a {
+        color: black;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        transition: 0.2s;
+    }
 
-    .sidebar a:hover,
-    .sidebar .ativo {
+        .links-menu a:hover {
+            background: #b9e6f0;
+        }
+
+    .links-menu .link-ativo {
         background: white;
+        font-weight: bold;
     }
 
-.conteudo {
+.conteudo-pagina {
     flex: 1;
+    min-width: 0;
     padding: 30px;
+    box-sizing: border-box;
 }
 
-.pagina-fornecedores {
-    min-height: 100vh;
-}
+    .conteudo-pagina h1 {
+        font-size: 30px;
+        margin-bottom: 25px;
+    }
 
-.cards-fornecedores {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-}
-
-.fornecedor {
+.bloco-formulario,
+.bloco-fornecedores {
     background: white;
-    border-radius: 20px;
     padding: 25px;
-    box-shadow: 0 3px 10px rgba(0,0,0,.1);
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    box-sizing: border-box;
 }
 
-    .fornecedor h3 {
-        color: #4b89ff;
-        margin-bottom: 15px;
+    .bloco-formulario h2,
+    .bloco-fornecedores h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
     }
 
-    .fornecedor p {
-        margin: 8px 0;
+.campo-entrada {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+    .campo-entrada:focus {
+        border-color: #72bfd5;
+        box-shadow: 0 0 4px #72bfd5;
     }
+
+.grid-fornecedores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.fornecedor-card {
+    background: #fff8fb;
+    border: 1px solid #f0dce5;
+    border-radius: 12px;
+    padding: 22px;
+    transition: 0.2s;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.05);
+}
+
+    .fornecedor-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 14px rgba(0,0,0,0.10);
+    }
+
+    .fornecedor-card h3 {
+        color: #278da9;
+        font-size: 20px;
+        margin-top: 0;
+        margin-bottom: 18px;
+    }
+
+    .fornecedor-card p {
+        color: #555;
+        margin: 12px 0;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+.botoes-card {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.botao-acao {
+    background: #87cee2;
+    color: black;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.botao-editar {
+    background: #e6a23c;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-excluir {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-cancelar {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+.texto-mensagem {
+    background: white;
+    padding: 13px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.botao-acao:hover,
+.botao-editar:hover,
+.botao-excluir:hover {
+    opacity: 0.85;
+}
+
+@media(max-width: 768px) {
+    .painel-principal {
+        flex-direction: column;
+    }
+
+    .menu-lateral {
+        width: 100%;
+    }
+
+    .links-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .conteudo-pagina {
+        padding: 15px;
+    }
+}
+
+</style >

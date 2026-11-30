@@ -14,7 +14,6 @@
 
 <div class="painel-principal">
 
-    <!-- MENU LATERAL -->
     <div class="menu-lateral">
         <img src="/Imagens/logo_.png" class="imagem-logo" />
 
@@ -27,12 +26,10 @@
         </nav>
     </div>
 
-    <!-- CONTEÚDO -->
     <div class="conteudo-pagina">
 
         <h1>Registro de Vendas</h1>
 
-        <!-- FORMULÁRIO -->
         <div class="bloco-formulario">
 
             <h2>Nova Venda</h2>
@@ -90,7 +87,6 @@
 
         </div>
 
-        <!-- BOTÃO PARA VENDAS REALIZADAS -->
         <button @onclick="IrParaVendasRealizadas" class="botao-acao">
             Ver Vendas Realizadas
         </button>
@@ -132,14 +128,12 @@
     {
         mensagem = "";
 
-        // VERIFICAR PRODUTO E VENDEDOR
         if (produtoSelecionado == 0 || vendedorSelecionado == 0)
         {
             mensagem = "Selecione o produto e o vendedor!";
             return;
         }
 
-        // VERIFICAR QUANTIDADE
         if (quantidade <= 0)
         {
             mensagem = "A quantidade deve ser maior que zero!";
@@ -148,7 +142,6 @@
 
         try
         {
-            // PEGAR PRODUTO
             var prod = produtos.FirstOrDefault(
                 p => p.IdProduto == produtoSelecionado
             );
@@ -159,7 +152,6 @@
                 return;
             }
 
-            // PEGAR ESTOQUE
             var estoqueAtual = EstoqueDAO.BuscarPorProduto(produtoSelecionado);
 
             if (estoqueAtual == null)
@@ -168,7 +160,6 @@
                 return;
             }
 
-            // VERIFICAR ESTOQUE
             if (estoqueAtual.QuantidadeDisponivel < quantidade)
             {
                 mensagem =
@@ -177,10 +168,8 @@
                 return;
             }
 
-            // CALCULAR TOTAL
             decimal total = prod.Preco * quantidade;
 
-            // CRIAR VENDA
             var novaVenda = new Venda
             {
                 DataVenda = DateTime.Now,
@@ -190,10 +179,8 @@
                 FormaPagamento = formaPagamento
             };
 
-            // INSERIR VENDA
             int idVenda = VendaDAO.InserirVenda(novaVenda);
 
-            // CRIAR ITEM DA VENDA
             var item = new ItemVenda
             {
                 IdVenda = idVenda,
@@ -203,10 +190,8 @@
                 Subtotal = total
             };
 
-            // INSERIR ITEM
             VendaDAO.InserirItem(item);
 
-            // BAIXAR ESTOQUE
             bool baixou = EstoqueDAO.BaixarEstoque(
                 produtoSelecionado,
                 quantidade
@@ -218,12 +203,10 @@
                 return;
             }
 
-            // SUCESSO
             mensagem = "Venda registrada com sucesso!";
 
             CarregarTudo();
 
-            // LIMPAR FORMULÁRIO
             produtoSelecionado = 0;
             vendedorSelecionado = 0;
             quantidade = 1;

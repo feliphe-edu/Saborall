@@ -6,6 +6,8 @@
 
 @inject VendaDAO VendaDAO
 @inject ProdutoDAO ProdutoDAO
+@inject VendedorDAO VendedorDAO
+@inject EstoqueDAO EstoqueDAO
 
 <PageTitle>Vendas Realizadas</PageTitle>
 
@@ -17,7 +19,7 @@
 
         <nav class="links-menu">
             <a href="/Pagina_inicial">Tela Inicial</a>
-            <a href="/Vendas">Nova Venda</a>
+            <a href="/Vendas">Vendas</a>
             <a href="/VendasRealizadas" class="link-ativo">Vendas Realizadas</a>
             <a href="/Estoque">Estoque</a>
             <a href="/Produtos">Produtos</a>
@@ -30,56 +32,178 @@
 
         <h1>Vendas Realizadas</h1>
 
+        <!-- MENSAGEM -->
+        @if (!string.IsNullOrEmpty(mensagem))
+        {
+            <p class="texto-mensagem">@mensagem</p>
+        }
+
+        <!-- FORMULÁRIO DE EDIÇÃO -->
+        @if (vendaEmEdicao != null)
+        {
+            <div class="bloco-formulario">
+
+                <h2>Editar Venda #@vendaEmEdicao.IdVenda</h2>
+
+                <br />
+
+                <label>Produto:</label>
+
+                <select @bind="produtoEdicao" class="campo-entrada">
+                    <option value="0">Selecione...</option>
+
+                    @foreach (var p in produtos)
+                    {
+                        <option value="@p.IdProduto">
+                            @p.NomeProduto - R$ @p.Preco.ToString("F2")
+                        </option>
+                    }
+                </select>
+
+                <label>Quantidade:</label>
+
+                <input type="number"
+                       min="1"
+                       @bind="quantidadeEdicao"
+                       class="campo-entrada" />
+
+                <label>Vendedor:</label>
+
+                <select @bind="vendedorEdicao" class="campo-entrada">
+                    <option value="0">Selecione...</option>
+
+                    @foreach (var v in vendedores)
+                    {
+                        <option value="@v.IdVendedor">
+                            @v.Nome
+                        </option>
+                    }
+                </select>
+
+                <label>Forma de Pagamento:</label>
+
+                <select @bind="pagamentoEdicao" class="campo-entrada">
+                    <option value="PIX">PIX</option>
+                    <option value="Cartão">Cartão</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                </select>
+
+                <br />
+
+                <button @onclick="SalvarEdicao" class="botao-acao">
+                    Salvar Alterações
+                </button>
+
+                <button @onclick="CancelarEdicao" class="botao-cancelar">
+                    Cancelar
+                </button>
+
+            </div>
+        }
+
+        <!-- CONFIRMAÇÃO DE EXCLUSÃO -->
+        @if (vendaParaExcluir != null)
+        {
+            <div class="bloco-formulario">
+
+                <h2>Confirmar Exclusão</h2>
+
+                <p>
+                    Tem certeza que deseja excluir a venda
+                    #@vendaParaExcluir.IdVenda?
+                </p>
+
+                <p>Essa ação não poderá ser desfeita.</p>
+
+                <button @onclick="ConfirmarExclusao" class="botao-excluir">
+                    Sim, excluir
+                </button>
+
+                <button @onclick="CancelarExclusao" class="botao-cancelar">
+                    Cancelar
+                </button>
+
+            </div>
+        }
+
         <!-- LISTA DE VENDAS -->
         <div class="bloco-tabela">
 
-            <h2>Vendas Realizadas</h2>
+            <h2>Histórico de Vendas</h2>
+
             <br />
 
             <table class="tabela-simples">
 
                 <thead>
                     <tr>
+                        <th>Código</th>
                         <th>Data</th>
                         <th>Produto</th>
                         <th>Qtd</th>
+                        <th>Vendedor</th>
                         <th>Pagamento</th>
                         <th>Total</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    @foreach (var v in vendas)
+                    @if (vendas.Count == 0)
                     {
-                        var itens = VendaDAO.ListarItens(v.IdVenda);
-                        var primeiroItem = itens.FirstOrDefault();
-
-                        var prod = produtos.FirstOrDefault(
-                            p => p.IdProduto == (primeiroItem?.IdProduto ?? 0)
-                        );
-
                         <tr>
-                            <td>
-                                @v.DataVenda.ToString("dd/MM/yyyy")
-                            </td>
-
-                            <td>
-                                @(prod?.NomeProduto ?? "Produto")
-                            </td>
-
-                            <td>
-                                @v.Quantidade
-                            </td>
-
-                            <td>
-                                @v.FormaPagamento
-                            </td>
-
-                            <td>
-                                R$ @v.ValorTotal.ToString("F2")
+                            <td colspan="8">
+                                Nenhuma venda cadastrada.
                             </td>
                         </tr>
+                    }
+                    else
+                    {
+                        @foreach (var v in vendas)
+                        {
+                            itensPorVenda.TryGetValue(v.IdVenda, out var item);
+
+                            var nomeProduto = ObterNomeProduto(
+                                item?.IdProduto ?? 0
+                            );
+
+                            var nomeVendedor = ObterNomeVendedor(
+                                v.IdVendedor
+                            );
+
+                            <tr>
+                                <td>@v.IdVenda</td>
+
+                                <td>
+                                    @v.DataVenda.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>@nomeProduto</td>
+
+                                <td>@v.Quantidade</td>
+
+                                <td>@nomeVendedor</td>
+
+                                <td>@v.FormaPagamento</td>
+
+                                <td>
+                                    R$ @v.ValorTotal.ToString("F2")
+                                </td>
+
+                                <td>
+                                    <button @onclick="() => IniciarEdicao(v)"
+                                            class="botao-editar">
+                                        Editar
+                                    </button>
+
+                                    <button @onclick="() => SolicitarExclusao(v)"
+                                            class="botao-excluir">
+                                        Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                        }
                     }
 
                 </tbody>
@@ -98,11 +222,67 @@
 
 </div>
 
+<style>
+    .botao-editar {
+        background-color: #e6a23c;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 3px;
+    }
+
+    .botao-excluir {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 3px;
+    }
+
+    .botao-cancelar {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .botao-editar:hover,
+    .botao-excluir:hover,
+    .botao-cancelar:hover {
+        opacity: 0.85;
+    }
+
+    .bloco-tabela {
+        overflow-x: auto;
+    }
+</style>
+
 @code {
 
     private List<Venda> vendas = new();
     private List<Produto> produtos = new();
+    private List<Vendedor> vendedores = new();
 
+    private Dictionary<int, ItemVenda?> itensPorVenda = new();
+
+    private Venda? vendaEmEdicao;
+    private Venda? vendaParaExcluir;
+
+    private int produtoEdicao;
+    private int vendedorEdicao;
+    private int quantidadeEdicao;
+
+    private string pagamentoEdicao = "PIX";
+    private string mensagem = "";
+
+    // CARREGAR DADOS
     protected override void OnInitialized()
     {
         CarregarTudo();
@@ -112,5 +292,288 @@
     {
         vendas = VendaDAO.Listar();
         produtos = ProdutoDAO.Listar();
+        vendedores = VendedorDAO.Listar();
+
+        itensPorVenda = new Dictionary<int, ItemVenda?>();
+
+        foreach (var venda in vendas)
+        {
+            itensPorVenda[venda.IdVenda] =
+                VendaDAO.ListarItens(venda.IdVenda).FirstOrDefault();
+        }
     }
+
+    // NOME DO PRODUTO
+    private string ObterNomeProduto(int id)
+    {
+        var produto = produtos.FirstOrDefault(
+            p => p.IdProduto == id
+        );
+
+        return produto?.NomeProduto ?? "Produto não encontrado";
+    }
+
+    // NOME DO VENDEDOR
+    private string ObterNomeVendedor(int id)
+    {
+        var vendedor = vendedores.FirstOrDefault(
+            v => v.IdVendedor == id
+        );
+
+        return vendedor?.Nome ?? "Vendedor não encontrado";
+    }
+
+    // INICIAR EDIÇÃO
+    private void IniciarEdicao(Venda venda)
+    {
+        mensagem = "";
+
+        var itens = VendaDAO.ListarItens(venda.IdVenda);
+
+        if (itens.Count != 1)
+        {
+            mensagem = "Não é possível editar esta venda: ela precisa possuir exatamente um item.";
+            return;
+        }
+
+        var item = itens.First();
+
+        vendaEmEdicao = venda;
+
+        produtoEdicao = item.IdProduto;
+        quantidadeEdicao = item.Quantidade;
+        vendedorEdicao = venda.IdVendedor;
+        pagamentoEdicao = venda.FormaPagamento;
+    }
+
+    // CANCELAR EDIÇÃO
+    private void CancelarEdicao()
+    {
+        vendaEmEdicao = null;
+        mensagem = "";
+    }
+
+    // SALVAR ALTERAÇÕES
+    private void SalvarEdicao()
+    {
+        mensagem = "";
+
+        if (vendaEmEdicao == null)
+            return;
+
+        if (produtoEdicao <= 0 || vendedorEdicao <= 0)
+        {
+            mensagem = "Selecione o produto e o vendedor!";
+            return;
+        }
+
+        if (quantidadeEdicao <= 0)
+        {
+            mensagem = "A quantidade deve ser maior que zero!";
+            return;
+        }
+
+        try
+        {
+            var itens = VendaDAO.ListarItens(
+                vendaEmEdicao.IdVenda
+            );
+
+            if (itens.Count != 1)
+            {
+                mensagem = "Esta venda não possui exatamente um item para edição.";
+                return;
+            }
+
+            var itemAtual = itens.First();
+
+            var produtoNovo = produtos.FirstOrDefault(
+                p => p.IdProduto == produtoEdicao
+            );
+
+            if (produtoNovo == null)
+            {
+                mensagem = "Produto não encontrado!";
+                return;
+            }
+
+            var estoqueAntigo = EstoqueDAO.BuscarPorProduto(
+                itemAtual.IdProduto
+            );
+
+            var estoqueNovo = EstoqueDAO.BuscarPorProduto(
+                produtoEdicao
+            );
+
+            if (estoqueAntigo == null || estoqueNovo == null)
+            {
+                mensagem = "Não foi possível localizar o estoque do produto.";
+                return;
+            }
+
+            // VERIFICAR ESTOQUE DISPONÍVEL
+            int disponivel = estoqueNovo.QuantidadeDisponivel;
+
+            // Se for o mesmo produto, considerar a quantidade
+            // que será devolvida pela venda antiga.
+            if (itemAtual.IdProduto == produtoEdicao)
+            {
+                disponivel += itemAtual.Quantidade;
+            }
+
+            if (disponivel < quantidadeEdicao)
+            {
+                mensagem = $"Estoque insuficiente! Disponível: {disponivel}";
+                return;
+            }
+
+            // CALCULAR NOVO TOTAL
+            decimal novoTotal = produtoNovo.Preco * quantidadeEdicao;
+
+            // AJUSTAR ESTOQUE
+            if (itemAtual.IdProduto == produtoEdicao)
+            {
+                int novaQuantidadeEstoque =
+                    estoqueAntigo.QuantidadeDisponivel
+                    + itemAtual.Quantidade
+                    - quantidadeEdicao;
+
+                EstoqueDAO.AtualizarQuantidade(
+                    itemAtual.IdProduto,
+                    novaQuantidadeEstoque
+                );
+            }
+            else
+            {
+                // DEVOLVER QUANTIDADE DO PRODUTO ANTIGO
+                EstoqueDAO.AtualizarQuantidade(
+                    itemAtual.IdProduto,
+                    estoqueAntigo.QuantidadeDisponivel
+                    + itemAtual.Quantidade
+                );
+
+                // BAIXAR QUANTIDADE DO NOVO PRODUTO
+                bool baixou = EstoqueDAO.BaixarEstoque(
+                    produtoEdicao,
+                    quantidadeEdicao
+                );
+
+                if (!baixou)
+                {
+                    mensagem = "Não foi possível atualizar o novo estoque.";
+                    return;
+                }
+            }
+
+            // ATUALIZAR VENDA
+            vendaEmEdicao.IdVendedor = vendedorEdicao;
+            vendaEmEdicao.Quantidade = quantidadeEdicao;
+            vendaEmEdicao.ValorTotal = novoTotal;
+            vendaEmEdicao.FormaPagamento = pagamentoEdicao;
+
+            VendaDAO.Atualizar(vendaEmEdicao);
+
+            // SUBSTITUIR ITEM ANTIGO PELO NOVO
+            VendaDAO.ExcluirItem(itemAtual.IdItemVenda);
+
+            var novoItem = new ItemVenda
+            {
+                IdVenda = vendaEmEdicao.IdVenda,
+                IdProduto = produtoEdicao,
+                Quantidade = quantidadeEdicao,
+                PrecoUnitario = produtoNovo.Preco,
+                Subtotal = novoTotal
+            };
+
+            VendaDAO.InserirItem(novoItem);
+
+            mensagem = "Venda atualizada com sucesso!";
+
+            vendaEmEdicao = null;
+
+            CarregarTudo();
+        }
+        catch (Exception ex)
+        {
+            mensagem = "Erro ao atualizar venda: " + ex.Message;
+        }
+    }
+
+    // SOLICITAR EXCLUSÃO
+    private void SolicitarExclusao(Venda venda)
+    {
+        mensagem = "";
+        vendaParaExcluir = venda;
+    }
+
+    // CANCELAR EXCLUSÃO
+    private void CancelarExclusao()
+    {
+        vendaParaExcluir = null;
+    }
+
+    // CONFIRMAR EXCLUSÃO
+    private void ConfirmarExclusao()
+    {
+        if (vendaParaExcluir == null)
+            return;
+
+        try
+        {
+            var itens = VendaDAO.ListarItens(
+                vendaParaExcluir.IdVenda
+            );
+
+            // VERIFICAR SE TODOS OS PRODUTOS POSSUEM ESTOQUE
+            foreach (var item in itens)
+            {
+                var estoque = EstoqueDAO.BuscarPorProduto(
+                    item.IdProduto
+                );
+
+                if (estoque == null)
+                {
+                    mensagem = "Não foi possível localizar o estoque de um dos produtos. Venda não excluída.";
+                    return;
+                }
+            }
+
+            // DEVOLVER OS PRODUTOS AO ESTOQUE
+            foreach (var item in itens)
+            {
+                var estoque = EstoqueDAO.BuscarPorProduto(
+                    item.IdProduto
+                );
+
+                if (estoque != null)
+                {
+                    EstoqueDAO.AtualizarQuantidade(
+                        item.IdProduto,
+                        estoque.QuantidadeDisponivel + item.Quantidade
+                    );
+                }
+            }
+
+            // EXCLUIR TODOS OS ITENS DA VENDA
+            foreach (var item in itens)
+            {
+                VendaDAO.ExcluirItem(item.IdItemVenda);
+            }
+
+            // EXCLUIR A VENDA
+            VendaDAO.Excluir(vendaParaExcluir.IdVenda);
+
+            mensagem = "Venda excluída com sucesso! O estoque foi atualizado.";
+
+            vendaParaExcluir = null;
+            vendaEmEdicao = null;
+
+            CarregarTudo();
+        }
+        catch (Exception ex)
+        {
+            mensagem = "Erro ao excluir venda: " + ex.Message;
+        }
+    }
+
 }

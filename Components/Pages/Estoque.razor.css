@@ -1,87 +1,204 @@
-﻿.dashboard {
+﻿
+<style >
+.painel-principal {
     display: flex;
     min-height: 100vh;
-    background: #f7cfe0;
+    background: #f5cfe0;
+    font-family: Georgia, 'Times New Roman', serif;
 }
 
-.sidebar {
-    width: 230px;
-    background: #8fd3e8;
-    padding: 20px;
+.menu-lateral {
+    width: 240px;
+    min-width: 240px;
+    background: #8ed2e4;
+    padding: 25px 15px;
+    box-sizing: border-box;
 }
 
-.logo {
-    width: 120px;
+.imagem-logo {
+    width: 130px;
     display: block;
-    margin: auto;
-    margin-bottom: 30px;
+    margin: 0 auto 45px;
 }
 
-.sidebar nav {
+.links-menu {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
 }
 
-.sidebar a {
-    text-decoration: none;
-    color: black;
-    padding: 12px;
-    border-radius: 10px;
-}
+    .links-menu a {
+        color: black;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        transition: 0.2s;
+    }
 
-    .sidebar a:hover,
-    .sidebar .ativo {
+        .links-menu a:hover {
+            background: #b9e6f0;
+        }
+
+    .links-menu .link-ativo {
         background: white;
+        font-weight: bold;
     }
 
 .conteudo {
     flex: 1;
+    min-width: 0;
     padding: 30px;
+    box-sizing: border-box;
 }
 
-.pagina-estoque {
-    min-height: 100vh;
+.pagina-estoque h1 {
+    font-size: 30px;
+    margin-bottom: 25px;
 }
 
 .cards-resumo {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 20px;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
 .card {
     background: white;
-    border-radius: 20px;
     padding: 25px;
+    border-radius: 12px;
     text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border-left: 5px solid #72bfd5;
 }
 
-    .card span {
-        font-size: 40px;
-        font-weight: bold;
-        color: #4b89ff;
+    .card h3 {
+        font-size: 16px;
+        color: #555;
+        margin-bottom: 15px;
     }
 
-table {
-    width: 100%;
+    .card span {
+        font-size: 30px;
+        font-weight: bold;
+        color: #278da9;
+    }
+
+.bloco-tabela {
     background: white;
-    border-radius: 20px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    overflow-x: auto;
+}
+
+    .bloco-tabela h2 {
+        margin-bottom: 20px;
+    }
+
+.tabela-estoque {
+    width: 100%;
     border-collapse: collapse;
-    overflow: hidden;
+    background: white;
 }
 
-th {
-    background: #8fd3e8;
-    padding: 15px;
+    .tabela-estoque th {
+        background: #8ed2e4;
+        padding: 15px;
+        text-align: left;
+        color: #222;
+    }
+
+    .tabela-estoque td {
+        padding: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .tabela-estoque tr:hover {
+        background: #fff5f9;
+    }
+
+.status-normal {
+    color: #218838;
+    font-weight: bold;
 }
 
-td {
-    padding: 15px;
-    border-bottom: 1px solid #ddd;
+.status-atencao {
+    color: #d99a00;
+    font-weight: bold;
 }
 
-tr:hover {
-    background: #f5f5f5;
+.status-repor {
+    color: #dc3545;
+    font-weight: bold;
 }
+
+.botao-editar {
+    background: #e6a23c;
+    color: white;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-excluir {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-acao {
+    background: #87cee2;
+    color: black;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.campo-entrada {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin: 8px 0 15px;
+    box-sizing: border-box;
+}
+
+.bloco-formulario {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.botoes-card {
+    display: flex;
+    gap: 8px;
+}
+
+@media(max-width: 768px) {
+    .painel-principal {
+        flex-direction: column;
+    }
+
+    .menu-lateral {
+        width: 100%;
+    }
+
+    .links-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .conteudo {
+        padding: 15px;
+    }
+}
+
+</style >

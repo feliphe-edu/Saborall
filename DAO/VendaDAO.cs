@@ -1,4 +1,5 @@
-﻿using MySql.Data.MySqlClient;
+﻿
+using MySql.Data.MySqlClient;
 using Saborall.Configs;
 using Saborall.Models;
 
@@ -13,9 +14,6 @@ namespace Saborall.DAO
             _conexao = conexao;
         }
 
-        // =========================================================
-        // LISTAR VENDAS
-        // =========================================================
         public List<Venda> Listar()
         {
             var lista = new List<Venda>();
@@ -48,9 +46,6 @@ namespace Saborall.DAO
             return lista;
         }
 
-        // =========================================================
-        // INSERIR VENDA
-        // =========================================================
         public int InserirVenda(Venda venda)
         {
             using var conexao = _conexao.CriarConexao();
@@ -88,9 +83,6 @@ namespace Saborall.DAO
             return Convert.ToInt32(comando.ExecuteScalar());
         }
 
-        // =========================================================
-        // ATUALIZAR VENDA
-        // =========================================================
         public void Atualizar(Venda venda)
         {
             using var conexao = _conexao.CriarConexao();
@@ -119,9 +111,6 @@ namespace Saborall.DAO
             comando.ExecuteNonQuery();
         }
 
-        // =========================================================
-        // EXCLUIR VENDA
-        // =========================================================
         public void Excluir(int id)
         {
             using var conexao = _conexao.CriarConexao();
@@ -139,9 +128,6 @@ namespace Saborall.DAO
             comando.ExecuteNonQuery();
         }
 
-        // =========================================================
-        // LISTAR ITENS DE UMA VENDA
-        // =========================================================
         public List<ItemVenda> ListarItens(int idVenda)
         {
             var lista = new List<ItemVenda>();
@@ -178,9 +164,6 @@ namespace Saborall.DAO
             return lista;
         }
 
-        // =========================================================
-        // INSERIR ITEM DA VENDA
-        // =========================================================
         public void InserirItem(ItemVenda item)
         {
             using var conexao = _conexao.CriarConexao();
@@ -216,9 +199,6 @@ namespace Saborall.DAO
             comando.ExecuteNonQuery();
         }
 
-        // =========================================================
-        // EXCLUIR ITEM
-        // =========================================================
         public void ExcluirItem(int idItem)
         {
             using var conexao = _conexao.CriarConexao();

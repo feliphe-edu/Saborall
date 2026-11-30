@@ -1,9 +1,11 @@
 ﻿.container-home {
     min-height: 100vh;
-    background-image: url('/Imagens/tela_fundo.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    width: 100%;
+    background-color: #f5cfe0;
+    background-image: url('/Imagens/tela_fundo.png') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
     display: flex;
     flex-direction: column;
     justify-content: center;
